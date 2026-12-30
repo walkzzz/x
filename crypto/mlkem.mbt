@@ -585,11 +585,22 @@ pub fn mlkem768_decapsulate(sk : BytesView, ct : BytesView) -> Bytes {
 }
 
 ///|
+/// Domain-separation label frozen by the moonseal specification (v2.0, section 5).
+///
+/// Returned as bytes on purpose: `String::to_bytes()` yields UTF-16LE, so building the label from a
+/// string would silently give a doubled, zero-interleaved label and a key that simply does not match.
+/// The label is a constant, not a caller choice; it is bound to the container version (`ver = 1`),
+/// so it never occupies container bytes, and changing it is a new version that the `tag` check rejects.
+pub fn moonseal_hybrid_label() -> Bytes {
+  b"moonseal/hybrid/v2.0"
+}
+
+///|
 /// Hybrid KEM combiner (PQ-03): two shared secrets plus a domain label produce a 32-byte session key.
 ///
 /// K = HKDF-SHA256(ikm = ss_pq ‖ ss_cl, salt = "", info = label, 32)
 /// Both secrets feed ikm, so breaking either one alone does not expose K (unless HKDF itself breaks); the label separates domains and
-/// must be pinned by the specification (for example `b"moonseal-v1||0x04||hybrid"`); implementations must not invent their own.
+/// must be pinned by the specification (see `moonseal_hybrid_label`); implementations must not invent their own.
 pub fn hybrid_kem_combine(
   ss_pq : BytesView,
   ss_cl : BytesView,
