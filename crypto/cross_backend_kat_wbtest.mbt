@@ -25,7 +25,7 @@
 /// Deterministic byte pattern used by every vector in this file:
 /// `pattern[i] = (i * 37 + 11) & 0xff`. Kept separate from the helpers so the
 /// input is reproducible on any backend.
-fn cb_kat_pattern(length : Int) -> FixedArray[Byte] {
+fn cb_kat_pattern(length : Int32) -> FixedArray[Byte] {
   let out = FixedArray::make(length, b'\x00')
   for i in 0..<length {
     out.unsafe_set(i, ((i * 37 + 11) & 0xff).to_byte())
@@ -92,7 +92,10 @@ test "cross-backend: parse_be_u64x16_into round-trips" {
     arr.push(words.unsafe_get(i))
   }
   arr_u64_to_u8be_into(arr.iter(), out, 0)
-  assert_eq(bytes_to_hex_string(out), "0b30557a9fc4e90e33587da2c7ec11365b80a5caef14395e83a8cdf2173c6186abd0f51a3f6489aed3f81d42678cb1d6fb20456a8fb4d9fe23486d92b7dc01264b7095badf04294e7398bde2072c51769bc0e50a2f54799ec3e80d32577ca1c6eb10355a7fa4c9ee13385d82a7ccf1163b6085aacff4193e6388add2f71c4166")
+  assert_eq(
+    bytes_to_hex_string(out),
+    "0b30557a9fc4e90e33587da2c7ec11365b80a5caef14395e83a8cdf2173c6186abd0f51a3f6489aed3f81d42678cb1d6fb20456a8fb4d9fe23486d92b7dc01264b7095badf04294e7398bde2072c51769bc0e50a2f54799ec3e80d32577ca1c6eb10355a7fa4c9ee13385d82a7ccf1163b6085aacff4193e6388add2f71c4166",
+  )
   // Unaligned: bytes[3..131) must survive the same round trip.
   parse_be_u64x16_into(bytes, 3, words)
   for i in 0..<16 {
