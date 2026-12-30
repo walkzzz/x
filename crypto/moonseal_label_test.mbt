@@ -59,14 +59,22 @@ test "moonseal_label_swapped_secrets_change_key" {
 
 ///|
 test "utf16_label_is_not_the_spec_label" {
-  // Regression guard: `String::to_bytes()` is UTF-16LE, so feeding a label built from a String
-  // silently doubles it (zero bytes interleaved) and yields a different key. The spec label is
-  // ASCII bytes; this case pins that the two are not interchangeable.
+  // Regression guard: a label built from a MoonBit `String` comes out as UTF-16LE (that is what
+  // `String::to_bytes()` returns, and it is deprecated for this reason), so such a label is twice as
+  // long with zero bytes interleaved and yields a different key. The spec label is ASCII bytes; this
+  // case pins the two as non-interchangeable. The UTF-16LE bytes are spelled out literally so this
+  // test does not depend on the deprecated call it is warning about.
   let pq : Bytes = b"\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11" +
     b"\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11\x11"
   let cl : Bytes = b"\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22" +
     b"\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22\x22"
-  let utf16 : Bytes = "moonseal/hybrid/v2.0".to_bytes()
+  let utf16 : Bytes = b"\x6d\x00\x6f\x00\x6f\x00\x6e\x00" +
+    b"\x73\x00\x65\x00\x61\x00\x6c\x00" +
+    b"\x2f\x00\x68\x00\x79\x00\x62\x00" +
+    b"\x72\x00\x69\x00\x64\x00\x2f\x00" +
+    b"\x76\x00\x32\x00\x2e\x00\x30\x00"
+  assert_eq(utf16.length(), 40)
+  assert_eq(@crypto.moonseal_hybrid_label().length(), 20)
   let spec = @crypto.hybrid_kem_combine(pq[:], cl[:], @crypto.moonseal_hybrid_label()[:]) catch {
     _ => Bytes::make(0, b'\x00')
   }
