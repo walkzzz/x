@@ -13,9 +13,31 @@
 // limitations under the License.
 
 ///|
-test "is_windows platform detection" {
-  let env = @env.get_env_vars()
-  let expected = env.get("OS_PLATFORM") is Some("windows-latest")
-  let actual = @ffi.is_windows()
-  assert_eq(actual, expected)
+/// The expectation must come from the compiled target, never from a CI
+/// environment variable: `OS_PLATFORM` is unset on a developer machine, so the
+/// old test asserted `false` on Windows while `is_windows()` correctly returned
+/// `true`, and the failure looked like a platform bug.
+///
+/// Native targets are the only ones where the answer is known at compile time.
+/// On `wasm`/`js` it comes from the host process at runtime, so the expectation
+/// there is taken from the OS-reported platform instead: Windows exports
+/// `OS=Windows_NT`, while Linux and macOS leave `OS` unset.
+#cfg(all(target="native", platform="windows"))
+test "is_windows is true on windows natives" {
+  assert_true(@ffi.is_windows())
+}
+
+///|
+#cfg(all(target="native", not(platform="windows")))
+test "is_windows is false on non-windows natives" {
+  assert_false(@ffi.is_windows())
+}
+
+///|
+test "is_windows agrees with the host-reported OS" {
+  let host_is_windows = match @env.get_env_vars().get("OS") {
+    Some(value) => value == "Windows_NT"
+    None => false
+  }
+  assert_eq(@ffi.is_windows(), host_is_windows)
 }
