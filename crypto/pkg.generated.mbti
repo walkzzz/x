@@ -27,6 +27,8 @@ pub fn[Data : ByteSource] chacha8(FixedArray[UInt32], UInt32, Data, nonce? : UIn
 
 pub fn ct_select(Bool, BytesView, BytesView) -> Bytes raise CryptoError
 
+pub fn entropy_available() -> Bool
+
 pub fn[T : CryptoHasher] hkdf(T, BytesView, BytesView, BytesView, Int32) -> Bytes raise CryptoError
 
 pub fn[T : CryptoHasher] hkdf_expand(T, BytesView, BytesView, Int32) -> Bytes raise CryptoError
@@ -73,9 +75,15 @@ pub fn random_bytes(Int32) -> Bytes raise CryptoError
 
 pub fn random_gcm_nonce() -> Bytes raise CryptoError
 
+pub fn random_source_installed() -> Bool
+
+pub fn reset_random_source() -> Unit
+
 pub fn[Data : ByteSource] ripemd160(Data) -> FixedArray[Byte]
 
 pub fn ripemd160_from_iter(Iter[Byte]) -> FixedArray[Byte]
+
+pub fn set_random_source((Int32) -> Bytes raise CryptoError) -> Unit
 
 pub fn[Data : ByteSource] sha1(Data) -> FixedArray[Byte]
 
@@ -279,6 +287,7 @@ pub fn Shake256::squeeze(Self, Int32) -> Bytes
 pub fn Shake256::update(Self, BytesView) -> Unit
 
 // Type aliases
+pub type RandomSource = (Int32) -> Bytes raise CryptoError
 
 // Traits
 trait ByteSource
